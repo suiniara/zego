@@ -1,0 +1,54 @@
+# 示例配置（运行时不强制依赖此文件，所有字段均内置默认值）
+# 环境变量覆盖规则：ZEGO_ 前缀，双下划线 __ 表示层级分隔符，例如：
+#   ZEGO_LOG__LEVEL=debug
+#   ZEGO_DIAG__ENABLED=false
+
+log:
+  # 日志级别: debug | info | warn | error | dpanic | panic | fatal
+  level: info
+  # 终端输出格式 (os.Stderr): console | json
+  format: console
+  # 落盘目录；设为 ""、"off" 或 "none" 时禁用文件落盘与 crash.log
+  dir: logs
+  # 单文件轮转大小 (MB)
+  max_size_mb: 100
+  # 最大保留备份数
+  max_backups: 15
+  # 最大保留天数
+  max_age_days: 14
+  # 是否启用 gzip 压缩旧日志
+  compress: true
+  # 是否启用每秒前 100 条全录、超出后 1:100 采样防刷爆
+  sampling: true
+  # 是否禁用终端输出（仅写文件日志时可设为 true）
+  disable_console: false
+
+diag:
+  # 是否启用内部诊断与探针 HTTP 服务
+  enabled: true
+  # 监听地址（默认仅绑定本地回环地址，防止暴露到公网）
+  addr: 127.0.0.1:6060
+  # 诊断服务优雅停机超时
+  shutdown_timeout: 5s
+  # /healthz / /livez / /readyz 单项检查超时（0 表示默认 3s）
+  check_timeout: 3s
+  # /healthz / /livez / /readyz 检查结果短时缓存 TTL（0 表示每次实时执行）
+  check_cache_ttl: 0s
+  # 是否启用标准库 runtime/trace.FlightRecorder 黑匣子
+  flight_recorder_enabled: true
+  # FlightRecorder 窗口最小保留时长
+  flight_recorder_min_age: 5s
+  # FlightRecorder 内存环形缓冲区建议上限 (bytes, 默认 10MB)
+  flight_recorder_max_bytes: 10485760
+
+runtime:
+  # 容器 Cgroup 内存上限比例 (0, 1]，默认 0.9（自动设置 GOMEMLIMIT 防 OOM）
+  mem_limit_ratio: 0.9
+  # 收到停机信号后先将 /readyz 置为 503 并等待摘流的缓冲时长（本地默认 0s，K8s 生产建议按需设 5s~10s）
+  shutdown_drain_delay: 0s
+  # 业务资源优雅排空超时（不含上述摘流缓冲）
+  shutdown_timeout: 15s
+  # 锁竞争剖析采样率 (0 表示关闭)
+  mutex_profile_fraction: 0
+  # 阻塞剖析采样率 (0 表示关闭)
+  block_profile_rate: 0
